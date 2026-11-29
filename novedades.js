@@ -33,16 +33,7 @@ function buildDeck(){
   const section=$('#ultimos-modelos'),track=$('#recent-track'),viewport=$('#recent-viewport');
   if(!section||!track)return;
   // Cada recarga usa los datos del catálogo: no rota las fotos automáticamente.
-  const groups=seasons.map(([key])=>({key,items:latest(key,10)})).filter(group=>group.items.length>0);
-  const picked=[];
-  for(let round=0;picked.length<10;round++){
-    let added=false;
-    for(const group of groups){
-      if(group.items[round]&&picked.length<10){picked.push(group.items[round]);added=true;}
-    }
-    if(!added)break;
-  }
-  deck=picked;
+  deck=all().slice().sort(sortLatest).slice(0,10);
   track.replaceChildren();
   if(!deck.length){section.hidden=true;return}
   section.hidden=false;
@@ -158,20 +149,11 @@ async function crossfadeHero(selector,p,version){
   },1430);
 }
 function fillHero(){
-  const keys=['navidad','halloween','patrias'].filter(key=>latest(key,1).length);
-  if(!keys.length)return;
+  const pool=all().slice().sort(sortLatest).slice(0,11);
+  if(!pool.length)return;
   let offset=0;
   function frame(){
-    const chosen=[],seen=new Set();
-    for(const key of keys){
-      const group=latest(key,10);
-      const p=group[offset%group.length];
-      if(p&&!seen.has(p.codigo)){chosen.push(p);seen.add(p.codigo);}
-    }
-    for(let step=1;chosen.length<3&&step<50;step++){
-      const key=keys[step%keys.length],group=latest(key,14),p=group[(offset+step)%group.length];
-      if(p&&!seen.has(p.codigo)){chosen.push(p);seen.add(p.codigo);}
-    }
+    const chosen=Array.from({length:Math.min(3,pool.length)},(_,i)=>pool[(offset+i)%pool.length]);
     const version=++heroVersion;
     ['#hero-photo','#hero-photo-left','#hero-photo-right'].forEach((selector,i)=>{
       const p=chosen[i];if(!p)return;
