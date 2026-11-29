@@ -3,15 +3,13 @@
 (()=>{'use strict';
 const $=sel=>document.querySelector(sel);
 const all=()=>window.GABYS_TIENDA?.obtenerModelos?.()||window.GABYS_CATALOGO||[];
-const seasons=[['navidad','Navidad'],['halloween','Halloween'],['patrias','Fiestas Patrias'],['amor','San Valentín'],['bebes','Bebés'],['bano','Juegos de baño'],['toda-ocasion','Toda ocasión']];
-const byName=Object.fromEntries(seasons);
 const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const dateOf=p=>{const v=p.fechaPublicacion||p.fechaActualizacion||p.actualizado||p.fecha;const ms=Date.parse(v||'');return Number.isFinite(ms)?ms:0};
 const sortLatest=(a,b)=>dateOf(b)-dateOf(a)||Number(b.numero??-1)-Number(a.numero??-1)||String(b.archivo||'').localeCompare(String(a.archivo||''),'es');
-const latest=(key,limit=5)=>all().filter(p=>p.seccion===key).sort(sortLatest).slice(0,limit);
 const imgSrc=p=>p.imagenLocal||p.imagen||(p.id?'images/'+encodeURIComponent(p.codigo)+'.webp':'');
 const urls=p=>[imgSrc(p),p.imagen,p.id?'https://lh3.googleusercontent.com/d/'+encodeURIComponent(p.id)+'=w900':'',p.id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(p.id)+'&sz=w900':''].filter(Boolean);
-const label=p=>(byName[p.seccion]||'Modelo')+' · '+p.nombre;
+const number=p=>p.numeroEtiqueta??p.numero;
+const label=p=>p.descripcion||(number(p)==null?p.nombre:'Modelo n.º '+number(p)+' · '+p.nombre);
 function loadInto(img,p){
   const list=urls(p);let idx=0;
   img.alt=label(p);img.decoding='async';
@@ -33,7 +31,7 @@ function buildDeck(){
   const section=$('#ultimos-modelos'),track=$('#recent-track'),viewport=$('#recent-viewport');
   if(!section||!track)return;
   // Cada recarga usa los datos del catálogo: no rota las fotos automáticamente.
-  deck=all().slice().sort(sortLatest).slice(0,10);
+  deck=all().slice().sort(sortLatest).slice(0,11);
   track.replaceChildren();
   if(!deck.length){section.hidden=true;return}
   section.hidden=false;
@@ -45,17 +43,14 @@ function buildDeck(){
     card.style.setProperty('--rise',rise[i%rise.length]+'px');
     card.setAttribute('aria-label','Abrir '+label(p));
     const img=document.createElement('img');img.loading=i<4?'eager':'lazy';loadInto(img,p);
-    const chip=document.createElement('span');chip.className='recent-chip';chip.textContent=p.numero==null?'S/N':'N.º '+p.numero;
-    const cat=document.createElement('span');cat.className='recent-cat';cat.textContent=byName[p.seccion]||p.seccion;
+    const chip=document.createElement('span');chip.className='recent-chip';chip.textContent=number(p)==null?'S/N':'N.º '+number(p);
     const name=document.createElement('span');name.className='recent-model';name.textContent=p.nombre;
-    const code=document.createElement('span');code.className='recent-code';code.textContent=p.codigo;
-    card.append(img,chip,cat,name,code);
+    card.append(img,chip,name);
     card.addEventListener('click',()=>open(p));
     track.appendChild(card);
   });
   viewport.scrollLeft=0;
-  const c=seasons.filter(([key])=>deck.some(p=>p.seccion===key)).map(x=>x[1]);
-  $('#recent-count').textContent=deck.length+' modelos destacados de '+c.join(', ');
+  $('#recent-count').textContent=deck.length+' modelos nuevos';
   const labelEl=$('#recent-current-label');
   if(labelEl)labelEl.textContent='✦ '+deck.length+' fotografías para descubrir · Desliza o usa las flechas';
 }
@@ -82,7 +77,7 @@ function updateSpotlight(){
   if(spotlightIndex===best)return;
   spotlightIndex=best;cards.forEach((card,i)=>card.classList.toggle('is-spotlight',i===best));
   const p=deck[best],caption=$('#recent-current-label');
-  if(p&&caption)caption.textContent='✦ '+(byName[p.seccion]||p.seccion)+' · '+p.codigo+' · Toca la foto para verla';
+  if(p&&caption)caption.textContent=label(p);
 }
 function scheduleSpotlight(){if(spotlightRaf)return;spotlightRaf=requestAnimationFrame(()=>{spotlightRaf=0;updateSpotlight()})}
 function stepAuto(){

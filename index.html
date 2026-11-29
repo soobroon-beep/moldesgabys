@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Moldes Gaby´s">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="description" content="Explora moldes para figuras de fieltro por temporada. Encuentra tu diseño favorito, elige el formato y prepara tu pedido en Moldes y Diseños Gaby's.">
+  <meta name="description" content="Explora el álbum de fotografías de moldes para fieltro. Encuentra tu diseño favorito por nombre o número en Moldes y Diseños Gaby's.">
   <title>Moldes Gaby's — Un mundo de ideas en fieltro</title>
   <link rel="icon" href="assets/gabys-instalar-48-v3.png" type="image/png" sizes="48x48">
   
@@ -34,10 +34,10 @@
   <script defer src="configuracion.js"></script>
   <script defer src="catalogo.js?v=2"></script>
   <script defer src="navidad.js?v=2"></script>
-  <script defer src="nuevos-2026-11-29.js?v=2"></script>
+  <script defer src="assets/catalogo-novedades.js?v=1"></script>
   <script defer src="etiquetas-visuales.js"></script>
-  <script defer src="app.js?v=7"></script>
-  <script defer src="novedades.js?v=9"></script>
+  <script defer src="app.js?v=8"></script>
+  <script defer src="novedades.js?v=10"></script>
   <script defer src="temporadas.js?v=9"></script>
   <script defer src="escenarios-vivos.js?v=2"></script>
   <script defer src="cursores.js?v=3"></script>
@@ -51,7 +51,7 @@
   <header class="site-header">
     <div class="header-inner shell">
       <a class="brand brand-handmade brand-oficial" href="#inicio" aria-label="Moldes y Diseños Gaby's, inicio"><img class="brand-bird-large" src="assets/gabys-colibri.webp" width="90" height="90" alt="Colibrí original de fieltro"><img class="brand-lettering" src="assets/gabys-letras-completas-v3.webp?v=1" width="104" height="104" alt="Moldes y Diseños Gaby's: únicamente letras originales multicolores de fieltro cosido, sin fondo"></a>
-      <nav class="desktop-nav" aria-label="Navegación principal"><a href="#colecciones">Colecciones</a><a href="#catalogo">Catálogo</a><a href="#comprar">Cómo comprar</a><a class="tutorial-nav" href="#tutoriales"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x=".5" y="3" width="23" height="18" rx="5" fill="currentColor"/><path d="M9.5 7.8 17 12l-7.5 4.2Z" fill="#fff"/></svg><span>Tutoriales</span></a></nav>
+      <nav class="desktop-nav" aria-label="Navegación principal"><a href="#ultimos-modelos">Últimos modelos</a><a href="#catalogo">Catálogo</a><a href="#comprar">Cómo comprar</a><a class="tutorial-nav" href="#tutoriales"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x=".5" y="3" width="23" height="18" rx="5" fill="currentColor"/><path d="M9.5 7.8 17 12l-7.5 4.2Z" fill="#fff"/></svg><span>Tutoriales</span></a></nav>
       <div class="header-actions"><a class="tutorial-mobile-link" href="#tutoriales" aria-label="Ver tutoriales de Gaby's en YouTube" title="Tutoriales"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x=".5" y="3" width="23" height="18" rx="5" fill="currentColor"/><path d="M9.5 7.8 17 12l-7.5 4.2Z" fill="#fff"/></svg></a><button class="search-trigger" id="open-search" aria-label="Buscar modelos"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/></svg></button><button class="cart-trigger" id="open-cart" aria-label="Abrir carrito"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 13H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span>Mi selección</span><b id="cart-count">0</b></button></div>
     </div>
   </header>
@@ -62,7 +62,7 @@
         <div class="hero-copy reveal"><div class="ft-hero-badge ft-hero-original"><img class="ft-main-logo" src="assets/gabys-logo-oficial.webp" width="680" height="528" alt="Logotipo original: colibrí y letras multicolores de fieltro cosidas" fetchpriority="high"></div><div class="eyebrow"><span class="eyebrow-dot"></span> EL ARTE DE CREAR CON TUS MANOS <span class="eyebrow-line"></span></div>
           <h1>Imagina.<br><em>Crea.</em><br><span>Enamora.</span></h1>
           <p>Descubre un universo de moldes para crear figuras de fieltro. Diseños únicos, llenos de detalles, para todas tus temporadas favoritas.</p>
-          <div class="hero-actions"><a href="#catalogo" class="btn btn-primary">Explorar los moldes <span aria-hidden="true">↗</span></a><a href="#colecciones" class="btn btn-ghost">Ver colecciones <span aria-hidden="true">↓</span></a></div>
+          <div class="hero-actions"><a href="#catalogo" class="btn btn-primary">Explorar los moldes <span aria-hidden="true">↗</span></a><a href="#ultimos-modelos" class="btn btn-ghost">Ver últimos modelos <span aria-hidden="true">↓</span></a></div>
           <div class="hero-mini-proof"><div class="proof-avatars"><span>✂</span><span>✿</span><span>♡</span></div><span>Creando contigo desde hace <strong>más de 30 años</strong></span></div>
         </div>
         <div class="hero-showcase" aria-label="Fotografías de los últimos modelos disponibles">
@@ -81,7 +81,7 @@
           <div class="hero-sparkle sparkle-10" aria-hidden="true">✦</div>
         </div>
       </div>
-      <div class="hero-bottom shell"><div><span>✦</span> Ideas que cobran vida</div><a href="#colecciones">Desliza para descubrir <span aria-hidden="true">↘</span></a></div>
+      <div class="hero-bottom shell"><div><span>✦</span> Ideas que cobran vida</div><a href="#ultimos-modelos">Desliza para descubrir <span aria-hidden="true">↘</span></a></div>
     </section>
     <div class="ticker" aria-hidden="true"><div class="ticker-track">✳ DISEÑOS ORIGINALES &nbsp; ✦ &nbsp; FIELTRO HECHO CON AMOR &nbsp; ✳ &nbsp; COLECCIONES POR TEMPORADA &nbsp; ✦ &nbsp; CREATIVIDAD SIN LÍMITES &nbsp; ✳ &nbsp; DISEÑOS ORIGINALES &nbsp; ✦ &nbsp; FIELTRO HECHO CON AMOR &nbsp; ✳ &nbsp; COLECCIONES POR TEMPORADA &nbsp; ✦ &nbsp; CREATIVIDAD SIN LÍMITES &nbsp;&nbsp;&nbsp;</div></div>
 
@@ -105,23 +105,19 @@
           <span class="recent-floating-star recent-star-one" aria-hidden="true">✺</span>
           <span class="recent-floating-star recent-star-two" aria-hidden="true">✧</span>
           <span class="recent-floating-star recent-star-three" aria-hidden="true">✦</span>
-          <div class="recent-viewport" id="recent-viewport" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Carrusel de diez fotografías grandes que avanza suavemente y se puede recorrer manualmente">
+          <div class="recent-viewport" id="recent-viewport" tabindex="0" role="region" aria-roledescription="carrusel" aria-label="Fotografías de los últimos modelos">
             <div class="recent-track" id="recent-track"></div>
           </div>
           <div class="recent-current-label" id="recent-current-label" aria-live="polite">✦ Fotos destacadas: descubre los modelos</div>
         </div>
-        <div class="recent-foot"><span id="recent-count"></span> · <small>Los modelos se renuevan cuando se actualiza el catálogo publicado.</small><a href="#colecciones">Explorar todas las colecciones <span aria-hidden="true">↗</span></a></div>
+        <div class="recent-foot"><span id="recent-count"></span> · <small>Los modelos se renuevan cuando se actualiza el catálogo publicado.</small><a href="#catalogo">Ver todo el álbum <span aria-hidden="true">↗</span></a></div>
       </div>
     </section>
-    <section class="collections-section" id="colecciones"><div class="shell">
-      <div class="section-heading reveal"><div><span class="section-label">01 / ENCUENTRA TU INSPIRACIÓN</span><h2>Un diseño para <em>cada ocasión.</em></h2></div><p>Del encanto navideño a la magia de Halloween. Explora las colecciones a tu ritmo.</p></div>
-      <div id="collections" class="collection-grid"></div>
-    </div></section>
     <section class="catalog-section" id="catalogo"><div class="shell">
-      <div class="section-heading catalog-heading reveal"><div><span class="section-label">02 / NUESTROS MOLDES</span><h2>Tu próximo <em>gran proyecto.</em></h2><p id="current-description">Explora las fotos originales y elige tus diseños favoritos.</p></div><div class="catalog-count" aria-label="Cantidad de modelos de la colección"><span id="catalog-total">1,312</span><strong id="catalog-total-category">modelos de Navidad</strong><small id="catalog-total-detail">FOTOGRAFÍAS ORIGINALES</small></div></div>
+      <div class="section-heading catalog-heading reveal"><div><span class="section-label">02 / NUESTROS MOLDES</span><h2>Tu próximo <em>gran proyecto.</em></h2><p id="current-description">Explora las fotos originales y elige tus diseños favoritos.</p></div><div class="catalog-count" aria-label="Cantidad de modelos del álbum"><span id="catalog-total"></span><strong id="catalog-total-category">modelos disponibles</strong><small id="catalog-total-detail">FOTOGRAFÍAS ORIGINALES</small></div></div>
       <div class="catalog-panel">
-        <div class="catalog-bar"><div class="catalog-left"><span class="live-dot"></span><span id="catalog-heading">Halloween</span><span class="available-tag">Colección disponible</span></div><span class="catalog-help">Haz clic en un diseño para verlo completo <span aria-hidden="true">↗</span></span></div>
-        <div class="catalog-toolbar"><label class="searchbar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/></svg><input id="search" type="search" placeholder="Busca por número, nombre o código..." aria-label="Buscar modelo" autocomplete="off"></label><select id="sort" aria-label="Ordenar modelos"><option value="asc">Número: menor a mayor</option><option value="desc">Número: mayor a menor</option><option value="name">Nombre: A–Z</option></select><button id="clear-search" class="clear-search" hidden>Limpiar</button></div>
+        <div class="catalog-bar"><div class="catalog-left"><span class="live-dot"></span><span id="catalog-heading">Álbum de moldes</span></div><span class="catalog-help">Haz clic en un diseño para verlo completo <span aria-hidden="true">↗</span></span></div>
+        <div class="catalog-toolbar"><label class="searchbar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/></svg><input id="search" type="search" placeholder="Busca por número, nombre o código..." aria-label="Buscar modelo" autocomplete="off"></label><select id="sort" aria-label="Ordenar modelos"><option value="latest">Últimos modelos</option><option value="asc">Número: menor a mayor</option><option value="desc">Número: mayor a menor</option><option value="name">Nombre: A–Z</option></select><button id="clear-search" class="clear-search" hidden>Limpiar</button></div>
         <div class="product-grid" id="product-grid"></div><div class="empty-state" id="empty-state" hidden><span>✳</span><h3>No encontramos ese diseño</h3><p>Prueba con otro número o palabra.</p></div>
         <div class="pagination"><button id="show-more" class="btn btn-load" hidden>Ver más diseños <span aria-hidden="true">↓</span></button></div>
       </div>
@@ -176,14 +172,14 @@
         <span>PASO 1 · DESCUBRE</span>
         <h3>Descubre tu favorito.</h3>
         <p>Elige <strong>uno o varios moldes</strong> y toca <strong>«Ver y seleccionar»</strong>.</p>
-        <a class="how-action" href="#colecciones">Ver las colecciones <span aria-hidden="true">↗</span></a>
+        <a class="how-action" href="#catalogo">Ver el álbum <span aria-hidden="true">↗</span></a>
         <div class="how-art">✿</div>
       </article>
       <article>
         <div class="how-icon">♡</div>
         <span>PASO 2 · ELIGE</span>
         <h3>Añade a tu selección.</h3>
-        <p>Escoge <strong>digital o físico</strong> y toca <strong>«Añadir a mi selección»</strong>.</p>
+        <p>Abre la foto del modelo y toca <strong>«Añadir a mi selección»</strong>.</p>
         <a class="how-action" href="#catalogo">Elegir mis moldes <span aria-hidden="true">↗</span></a>
         <div class="how-art">✦</div>
       </article>
@@ -191,14 +187,14 @@
         <div class="how-icon">↗</div>
         <span>PASO 3 · CONFIRMA</span>
         <h3>Prepara tu pedido.</h3>
-        <p>Abre <strong>«Mi selección»</strong> y elige <strong>«Preparar pedido por WhatsApp»</strong> o <strong>«Pagar con Mercado Pago»</strong> (próximamente).</p>
+        <p>Abre <strong>«Mi selección»</strong> y toca <strong>«Consultar por WhatsApp»</strong>.</p>
         <button type="button" class="how-action" id="how-open-cart">Abrir mi selección <span aria-hidden="true">↗</span></button>
         <div class="how-art">✳</div>
       </article>
     </div>
     </div></section>
   </main>
-  <footer><div class="shell footer-main"><div class="footer-brand"><a href="#inicio" class="ft-footer-logo" aria-label="Moldes y Diseños Gaby's, inicio"><img class="ft-footer-original-logo" src="assets/gabys-logo-oficial.webp" width="280" height="218" loading="lazy" alt="Logotipo original de Moldes y Diseños Gaby's en fieltro cosido"></a><svg class="ft-thread" viewBox="0 0 300 38" aria-hidden="true"><path d="M2 20 C40 -4 74 40 113 20 S201 4 245 23 S283 34 299 8" fill="none" stroke="#ffc1df" stroke-width="2.5" stroke-dasharray="4 7" stroke-linecap="round"/></svg><p>Un mundo de ideas para crear con tus manos.<br>Creaciones que inspiran, desde hace más de 30 años.</p></div><div class="footer-links"><strong>Explorar</strong><a href="#colecciones">Colecciones</a><a href="#catalogo">Todos los moldes</a><a href="#comprar">Cómo comprar</a><a href="#tutoriales">Tutoriales en YouTube</a></div><div class="footer-links"><strong>Información</strong><p>Las fotos muestran diseños terminados. Los patrones digitales se entregarán cuando estén disponibles.</p><p>Los pagos electrónicos todavía no están habilitados.</p></div><div class="footer-contact" id="contacto"><strong>Contacto</strong>
+  <footer><div class="shell footer-main"><div class="footer-brand"><a href="#inicio" class="ft-footer-logo" aria-label="Moldes y Diseños Gaby's, inicio"><img class="ft-footer-original-logo" src="assets/gabys-logo-oficial.webp" width="280" height="218" loading="lazy" alt="Logotipo original de Moldes y Diseños Gaby's en fieltro cosido"></a><svg class="ft-thread" viewBox="0 0 300 38" aria-hidden="true"><path d="M2 20 C40 -4 74 40 113 20 S201 4 245 23 S283 34 299 8" fill="none" stroke="#ffc1df" stroke-width="2.5" stroke-dasharray="4 7" stroke-linecap="round"/></svg><p>Un mundo de ideas para crear con tus manos.<br>Creaciones que inspiran, desde hace más de 30 años.</p></div><div class="footer-links"><strong>Explorar</strong><a href="#ultimos-modelos">Últimos modelos</a><a href="#catalogo">Todos los moldes</a><a href="#comprar">Cómo comprar</a><a href="#tutoriales">Tutoriales en YouTube</a></div><div class="footer-links"><strong>Información</strong><p>Las fotos muestran los diseños terminados.</p></div><div class="footer-contact" id="contacto"><strong>Contacto</strong>
         <a class="footer-wa-compact" id="footer-whatsapp-link" href="https://wa.me/522721300818?text=Hola%2C%20quisiera%20informaci%C3%B3n%20sobre%20sus%20moldes%20de%20fieltro." target="_blank" rel="noopener noreferrer" aria-label="Abrir conversación por WhatsApp al 272 130 08 18">
           <span class="footer-wa-icon" aria-hidden="true"><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 .7C7.6.7.8 7.5.8 15.9c0 2.9.8 5.6 2.3 7.9L.7 31l7.4-2.3c2.2 1.3 4.9 2 7.8 2 8.4 0 15.3-6.8 15.3-15.2C31.2 7.5 24.4.7 16 .7zm0 27.2c-2.5 0-4.8-.7-6.8-2l-.5-.3-4.4 1.4 1.4-4.3-.3-.5a12 12 0 1 1 10.6 5.7zm6.7-8.8c-.4-.2-2.2-1.1-2.5-1.2-.3-.1-.6-.2-.8.2l-1.1 1.2c-.2.2-.4.3-.8.1-.4-.2-1.6-.6-3-1.8-1.1-1-1.8-2.1-2-2.5-.2-.4 0-.6.2-.8l.6-.7.4-.6c.1-.2.1-.5 0-.7l-1.1-2.5c-.3-.7-.6-.6-.8-.6h-.7c-.2 0-.6.1-.9.4-.3.4-1.2 1.2-1.2 3s1.2 3.4 1.4 3.7c.2.2 2.4 3.8 5.9 5.1.8.3 1.4.5 1.9.6.8.2 1.5.2 2.1.1.7-.1 2.2-.9 2.5-1.8.3-.8.3-1.5.2-1.8-.1-.2-.3-.4-.7-.6z"/></svg></span>
           <span>WhatsApp<small>272 130 08 18</small></span>
@@ -225,11 +221,11 @@
           <button class="gabys-install-button" id="gabys-install-button" type="button">Instalar</button>
           <p class="gabys-install-help" id="gabys-install-help" role="status" aria-live="polite" hidden></p>
         </div>
-      </div></div><div class="shell footer-bottom"><small>© 2026 Moldes y Diseños Gaby's. Hecho con cariño. ♡</small><small>Catálogo digital · México</small></div></footer>
+      </div></div><div class="shell footer-bottom"><small>© 2026 Moldes y Diseños Gaby's. Hecho con cariño. ♡</small><small>Álbum de moldes · México</small></div></footer>
 
   <div class="shade" id="shade" hidden></div>
-  <aside class="drawer" id="cart-drawer" aria-hidden="true" aria-labelledby="cart-title" role="dialog"><div class="drawer-header"><div><small>MI MUNDO CREATIVO</small><h2 id="cart-title">Tu selección <span id="cart-subcount">(0)</span></h2></div><button class="close-x" data-close="cart" aria-label="Cerrar carrito">×</button></div><div class="drawer-body" id="cart-items"></div><div class="drawer-footer"><div class="price-row"><span>Total estimado</span><strong id="cart-total">$0 MXN</strong></div><p class="estimate-note">Precios de referencia, sujetos a confirmación. Aún no se ha realizado ningún pago.</p><button id="pay-btn" class="btn btn-primary btn-full" disabled>Pagar con Mercado Pago (pendiente)</button><button id="wa-order" class="btn btn-outline btn-full">Preparar pedido por WhatsApp <span>↗</span></button></div></aside>
-  <div class="modal-wrap" id="product-modal" hidden><div class="modal-backdrop" data-close="modal"></div><article class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="close-x modal-close" data-close="modal" aria-label="Cerrar">×</button><div class="modal-visual"><img id="modal-photo" alt="Foto del modelo"><a id="modal-drive" target="_blank" rel="noopener noreferrer">Ver fotografía original en Drive ↗</a></div><div class="modal-info"><div class="section-label" id="modal-season">HALLOWEEN</div><h2 id="modal-title">Modelo</h2><div class="model-code" id="modal-code"></div><p>¿Cómo quieres recibir tu molde? Elige el formato que prefieras para añadirlo al carrito.</p><div class="format-options"><label><input type="radio" name="format" value="digital" checked><span><strong>Molde digital</strong><small>Entrega a confirmar</small></span><b id="digital-price">$30</b></label><label><input type="radio" name="format" value="fisico"><span><strong>Molde físico</strong><small>Envío a confirmar</small></span><b id="physical-price">$65</b></label></div><button id="add-cart" class="btn btn-primary btn-full">Añadir a mi selección <span>+</span></button><small class="modal-disclaimer">Foto ilustrativa del diseño terminado; no es el archivo de molde descargable.</small></div></article></div>
+  <aside class="drawer" id="cart-drawer" aria-hidden="true" aria-labelledby="cart-title" role="dialog"><div class="drawer-header"><div><small>MI MUNDO CREATIVO</small><h2 id="cart-title">Tu selección <span id="cart-subcount">(0)</span></h2></div><button class="close-x" data-close="cart" aria-label="Cerrar carrito">×</button></div><div class="drawer-body" id="cart-items"></div><div class="drawer-footer"><button id="wa-order" class="btn btn-primary btn-full" disabled>Consultar por WhatsApp <span>↗</span></button></div></aside>
+  <div class="modal-wrap" id="product-modal" hidden><div class="modal-backdrop" data-close="modal"></div><article class="product-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="close-x modal-close" data-close="modal" aria-label="Cerrar">×</button><div class="modal-visual"><img id="modal-photo" alt="Foto del modelo"><a id="modal-drive" target="_blank" rel="noopener noreferrer">Ver fotografía original en Drive ↗</a></div><div class="modal-info"><h2 id="modal-title">Modelo</h2><div class="model-code" id="modal-code"></div><p id="modal-description"></p><button id="add-cart" class="btn btn-primary btn-full">Añadir a mi selección <span>+</span></button><small class="modal-disclaimer">Fotografía del diseño terminado.</small></div></article></div>
   <div class="assistant-panel" id="assistant-panel" hidden aria-label="Asesor del catálogo"><div class="assistant-head"><span class="assistant-avatar">✳</span><div><strong>Asesor Gaby's</strong><small id="assistant-mode">Guía del catálogo · Disponible</small></div><button id="close-assistant" aria-label="Cerrar asistente">×</button></div><div class="assistant-messages" id="assistant-messages" aria-live="polite"></div><div class="assistant-suggestions" id="assistant-suggestions"><button data-prompt="¿Cómo compro los moldes?">¿Cómo compro?</button><button data-prompt="Muéstrame muñecos de nieve">⛄ Muñecos de nieve</button><button data-prompt="Muéstrame renos de Navidad">🦌 Renos</button><button data-prompt="Busca el modelo 253">N.º 253</button><button data-prompt="¿Cuándo puedo pagar?">Pagos</button></div><form class="assistant-input" id="assistant-form"><input id="assistant-question" placeholder="Describe un molde: muñecos de nieve..." aria-label="Escribe tu pregunta" maxlength="480" required><button type="submit" aria-label="Enviar">➤</button></form></div><button id="assistant-launcher" class="assistant-launcher"><span>✳</span><span>¿Buscas un molde? <small>Te ayudo ✦</small></span></button>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
