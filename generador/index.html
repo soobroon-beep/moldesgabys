@@ -177,7 +177,6 @@ textarea{min-height:110px}
       <button id="dSvg">SVG para editar</button>
       <button id="dPdfL">PDF en hojas carta</button>
     </div>
-    <label class="row" style="margin-top:10px;font-weight:600;color:var(--ink)"><input type="checkbox" id="revIA" checked style="width:24px;min-height:24px"> Revisión final con IA antes de descargar (gasta un poco de IA)</label>
     <p class="muted" id="mInfo"></p>
   </div>
   <div class="pages" id="pages"></div>
@@ -197,8 +196,10 @@ textarea{min-height:110px}
     </div>
     <div class="card">
       <h2 style="font-size:22px">Inteligencia artificial</h2>
-      <label for="aProv">Usar</label><select id="aProv"><option value="auto">Automático</option><option value="openai">ChatGPT (con clave de API)</option><option value="claude">Claude (sólo dentro de Claude)</option></select>
-      <label for="aKey">Clave de API de ChatGPT</label><input id="aKey" type="password" autocomplete="off" placeholder="sk-...">
+      <label for="aProv">Usar</label><select id="aProv"><option value="auto">Automático (primero la gratis)</option><option value="gemini">IA gratis de Google (Gemini)</option><option value="openai">ChatGPT (con clave de API)</option><option value="claude">Claude (sólo dentro de Claude)</option></select>
+      <label for="gKey">Clave de la IA gratis (Google AI Studio)</label><input id="gKey" type="password" autocomplete="off" placeholder="AIza...">
+      <label for="gMod">Modelo gratis</label><input id="gMod">
+      <label for="aKey">Clave de API de ChatGPT (opcional, de pago)</label><input id="aKey" type="password" autocomplete="off" placeholder="sk-...">
       <label for="aMod">Modelo de ChatGPT</label><input id="aMod">
       <div class="row" style="margin-top:8px"><button id="aTest">Probar conexión</button><span class="muted" id="aStat"></span></div>
       <p class="muted">La clave se guarda sólo en este teléfono. Se saca en platform.openai.com (API keys) y ahí se le pone saldo; es aparte de la suscripción de ChatGPT.</p>
@@ -421,10 +422,12 @@ function editor(){
 
 /* ---------- IA: ChatGPT (clave de API) o Claude ---------- */
 let sample=null,aiCtl=null;
-const ai=LS.get('ia',{prov:'auto',key:'',model:'gpt-5.6-terra'});
+const ai=Object.assign({prov:'auto',key:'',model:'gpt-5.6-terra',gkey:'',gmodel:'gemini-flash-latest'},LS.get('ia',{}));
+try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('gk')){ai.gkey=h.get('gk').trim();ai.prov='auto';LS.set('ia',ai);history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast('IA gratis configurada'),800)}}catch(e){}
 const saveAi=()=>LS.set('ia',ai);
-function provider(){if(ai.prov==='openai')return ai.key?'openai':null;if(ai.prov==='claude')return sample?'claude':null;return ai.key?'openai':sample?'claude':null}
-function aiUI(){const p=provider();$('#aiBox').hidden=!p;$('#aiProvTxt').textContent=p==='openai'?'Usando ChatGPT':p==='claude'?'Usando Claude':'';const r=$('#revIA');if(r){r.disabled=!p;if(!p)r.checked=false}}
+function provider(){if(ai.prov==='gemini')return ai.gkey?'gemini':null;if(ai.prov==='openai')return ai.key?'openai':null;if(ai.prov==='claude')return sample?'claude':null;return ai.gkey?'gemini':ai.key?'openai':sample?'claude':null}
+const PROVN={gemini:'IA gratis (Gemini)',openai:'ChatGPT',claude:'Claude'};
+function aiUI(){const p=provider();$('#aiBox').hidden=!p;$('#aiProvTxt').textContent=p?'Usando '+PROVN[p]:'';}
 (async()=>{try{if(window.claude&&window.claude.use){const s=await window.claude.use('sample');if(s){const lim=await s.limits().catch(()=>null);if(lim&&lim.images)sample=s}}}catch(e){}aiUI()})();
 const blobOf=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.85));
 const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
@@ -432,12 +435,17 @@ function parseJSON(t){t=String(t||'');try{return JSON.parse(t)}catch(e){}const m
 async function aiJSON(prompt,blobs,signal,onProg){
   const p=provider();if(!p)throw{code:'no_ai'};
   if(p==='claude')return sample.json(prompt,{images:blobs,signal,onText:({text})=>onProg&&onProg(text.length)});
+  if(p==='gemini'){const parts=[{text:prompt}];for(const b of blobs)parts.push({inline_data:{mime_type:'image/jpeg',data:(await b64(b)).split(',')[1]}});let r;
+    try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(ai.gmodel||'gemini-flash-latest')}:generateContent`,{method:'POST',signal,headers:{'Content-Type':'application/json','x-goog-api-key':ai.gkey},body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:.2}})})}
+    catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled'};throw{code:'network'}}
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===400&&/key/i.test(JSON.stringify(j))||r.status===403?'bad_key':r.status===429?'rate_limited':'openai',message:(j.error&&j.error.message)||r.status};
+    const t=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(x=>x.text||'').join('');if(onProg)onProg(t.length);return parseJSON(t)}
   const content=[{type:'input_text',text:prompt}];for(const b of blobs)content.push({type:'input_image',image_url:await b64(b),detail:'auto'});
   let r;try{r=await fetch('https://api.openai.com/v1/responses',{method:'POST',signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+ai.key},body:JSON.stringify({model:ai.model||'gpt-5.6-terra',input:[{role:'user',content}],text:{format:{type:'json_object'}}})})}
   catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled'};throw{code:'network'}}
   const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===401?'bad_key':r.status===429?'rate_limited':'openai',message:(j.error&&j.error.message)||r.status};
   let t=j.output_text||'';if(!t&&Array.isArray(j.output))for(const o of j.output)for(const c of (o.content||[]))if(c.text)t+=c.text;if(onProg)onProg(t.length);return parseJSON(t)}
-const aiErr=e=>({cancelled:'Detenido.',not_granted:'No se dio permiso para usar la IA.',rate_limited:'Demasiadas solicitudes o se acabó el saldo; intenta en un rato.',invalid_json:'La respuesta salió incompleta, intenta otra vez.',image_rejected:'La foto no se pudo enviar.',bad_key:'La clave de ChatGPT no es válida (revísala en Ajustes).',network:'No se pudo conectar con ChatGPT. Si estás dentro de Claude, ChatGPT no funciona aquí: abre la app desde su enlace propio.',openai:'ChatGPT respondió con error: '+((e&&e.message)||''),no_ai:'Configura la IA en Ajustes.'}[e&&e.code]||'No se pudo completar, intenta otra vez.');
+const aiErr=e=>({cancelled:'Detenido.',not_granted:'No se dio permiso para usar la IA.',invalid_json:'La respuesta salió incompleta, intenta otra vez.',image_rejected:'La foto no se pudo enviar.',bad_key:'La clave de la IA no es válida (revísala en Ajustes).',network:'No se pudo conectar con la IA. Revisa el internet; dentro de Claude sólo funciona Claude, abre la app desde su enlace propio.',openai:'La IA respondió con error: '+((e&&e.message)||''),rate_limited:'Se llegó al límite gratis por ahora; espera un minuto o intenta mañana.',no_ai:'Configura la IA en Ajustes.'}[e&&e.code]||'No se pudo completar, intenta otra vez.');
 async function overlayBlob(){const {W,H}=st,c=document.createElement('canvas'),s=Math.min(1100/Math.max(W,H),2);c.width=W*s;c.height=H*s;const x=c.getContext('2d');x.drawImage(st.img,0,0,c.width,c.height);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,0,c.width,c.height);x.scale(s,s);x.strokeStyle='#e0007a';x.lineWidth=1.4/s*1.5;for(const ch of st.chains){x.beginPath();ch.pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));if(ch.closed)x.closePath();x.stroke()}
   const fs=Math.max(7,W/75);x.font=`800 ${fs}px sans-serif`;x.textAlign='center';x.textBaseline='middle';for(const p of st.pcs){if(p.dead||p.fondo)continue;x.fillStyle='#fff';x.beginPath();x.arc(p.lx,p.ly,fs*.7,0,7);x.fill();x.fillStyle='#000';x.fillText(p.num,p.lx,p.ly)}return blobOf(c)}
 async function photoBlob(){const c=document.createElement('canvas'),s=Math.min(1,1100/Math.max(st.img.naturalWidth,st.img.naturalHeight));c.width=st.img.naturalWidth*s;c.height=st.img.naturalHeight*s;c.getContext('2d').drawImage(st.img,0,0,c.width,c.height);return blobOf(c)}
@@ -663,14 +671,17 @@ function showRev(C,extra){const ic={ok:'✓',warn:'!',err:'✕'};const errs=C.fi
   $('#revL').innerHTML=C.map((c,i)=>`<li class="${c.ok}"><span class="ic">${ic[c.ok]}</span><div><b>${esc(c.t)}</b><div class="muted">${esc(c.d)}</div>${c.fix?`<button data-fix="${c.fix}">Corregir</button>`:''}</div></li>`).join('')+(extra||'');
   $('#revT').textContent=errs?`Hay ${errs} problema(s) que arreglar`:warns?`Todo bien, con ${warns} aviso(s)`:'Todo perfecto';
   $('#revGo').textContent=errs?'Descargar de todos modos':'Descargar';$('#revGo').className=errs?'':'pri';$('#rev').hidden=false}
-async function runExport(kind){if(!st.pcs.length)return toast('Primero sube una foto');buildMolde();revKind=kind;const C=checks();showRev(C);
-  if($('#revIA').checked&&provider()){const li=document.createElement('li');li.className='warn';li.innerHTML='<span class="ic">…</span><div><b>Revisión con IA</b><div class="muted">Comparando la foto con el molde…</div></div>';$('#revL').append(li);
+async function runExport(kind){try{await runExport0(kind)}finally{$('#revGo').disabled=false}}
+async function runExport0(kind){if(!st.pcs.length)return toast('Primero sube una foto');buildMolde();revKind=kind;const C=checks();showRev(C);
+  if(!provider()){const li=document.createElement('li');li.className='err';li.innerHTML='<span class="ic">✕</span><div><b>Revisión con IA</b><div class="muted">No hay IA configurada, así que nadie comparó la foto con el molde. Configúrala en Ajustes.</div></div>';$('#revL').append(li);revUpd()}
+  else{$('#revGo').disabled=true;const li=document.createElement('li');li.className='warn';li.innerHTML='<span class="ic">…</span><div><b>Revisión con IA</b><div class="muted">Comparando la foto con el molde…</div></div>';$('#revL').append(li);
     try{const v=st.pcs.filter(p=>!p.dead&&!p.fondo).sort((a,b)=>a.num-b.num);
-      const r=await aiJSON(`Revisa un molde de fieltro de Moldes y Diseños Gaby's. Imagen 1: foto de la figura. Imagen 2: la figura con cada pieza del molde marcada y numerada. Etiquetas del molde:\n${v.map(p=>`${p.num}. ${label(p)}`).join('\n')}\nResponde SOLO JSON {"faltan":["partes visibles en la foto que no tienen contorno ni número"],"errores":[{"n":3,"problema":"nombre, cantidad o color que no corresponde, o mala ortografía"}]}. Si todo está bien, listas vacías.`,[await photoBlob(),await overlayBlob()]);
+      const r=await aiJSON(`Eres revisora de calidad de Moldes y Diseños Gaby's. Un molde de fieltro está MAL si le falta aunque sea una pieza de la figura. Imagen 1: foto de la figura terminada. Imagen 2: la misma figura con el contorno de cada pieza del molde en rosa y su número. Etiquetas del molde (${v.length} piezas):\n${v.map(p=>`${p.num}. ${label(p)}`).join('\n')}\nRevisa con cuidado, parte por parte (cabeza, cara, ojos, brillos, boca, mejillas, cuerpo, brazos, patas, accesorios, adornos): ¿hay alguna parte de fieltro en la foto que NO tenga su propio contorno y número en la imagen 2? ¿Algún nombre, cantidad o color que no corresponda, o con mala ortografía? Responde SOLO JSON {"faltan":["descripción corta de cada parte sin pieza"],"errores":[{"n":3,"problema":"..."}]}. Si todo está bien, listas vacías.`,[await photoBlob(),await overlayBlob()]);
       const f=(r.faltan||[]).map(String),e=(r.errores||[]).filter(x=>x&&x.problema);
-      li.className=f.length||e.length?'warn':'ok';li.innerHTML=`<span class="ic">${f.length||e.length?'!':'✓'}</span><div><b>Revisión con IA</b><div class="muted"></div></div>`;
-      li.querySelector('.muted').textContent=f.length||e.length?[f.length?'Posibles faltantes: '+f.join('; '):'',...e.map(x=>`Pieza ${x.n}: ${x.problema}`)].filter(Boolean).join(' · '):'La IA no encontró piezas faltantes ni errores en los nombres.';
-    }catch(err){li.className='warn';li.innerHTML='<span class="ic">!</span><div><b>Revisión con IA</b><div class="muted"></div></div>';li.querySelector('.muted').textContent=aiErr(err)}}}
+      li.className=f.length?'err':e.length?'warn':'ok';li.innerHTML=`<span class="ic">${f.length?'✕':e.length?'!':'✓'}</span><div><b>Revisión con IA</b><div class="muted"></div></div>`;
+      li.querySelector('.muted').textContent=f.length||e.length?[f.length?'Le faltan al molde: '+f.join('; ')+'. Vuelve al paso 2: sube «Colores» o «Detalle» y detecta otra vez.':'',...e.map(x=>`Pieza ${x.n}: ${x.problema}`)].filter(Boolean).join(' · '):'La IA comparó la foto con el molde y no encontró piezas faltantes ni errores.';revUpd();
+    }catch(err){li.className='err';li.innerHTML='<span class="ic">✕</span><div><b>Revisión con IA</b><div class="muted"></div></div>';li.querySelector('.muted').textContent='No se pudo hacer la revisión: '+aiErr(err);revUpd()}}}
+function revUpd(){const errs=$('#revL').querySelectorAll('li.err').length,w=$('#revL').querySelectorAll('li.warn').length;$('#revT').textContent=errs?`Hay ${errs} problema(s) que arreglar`:w?`Todo bien, con ${w} aviso(s)`:'Todo perfecto';$('#revGo').textContent=errs?'Descargar de todos modos':'Descargar';$('#revGo').className=errs?'':'pri'}
 $('#revL').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(!b)return;if(b.dataset.fix==='ort'){for(const p of st.pcs){if(p.name)p.name=fixText(p.name);if(p.nota)p.nota=fixText(p.nota)}list()}if(b.dataset.fix==='mat'){st.matEdit=false}runExport(revKind)});
 $('#revX').addEventListener('click',()=>{$('#rev').hidden=true});
 $('#revGo').addEventListener('click',async()=>{$('#rev').hidden=true;busy('Preparando el archivo…');await tick();try{const ok=await EXPORTS[revKind]();if(ok!==false){rememberModel();toast('Listo. Lo aprendí para el próximo molde.')}}catch(e){console.error(e);toast('Algo falló al crear el archivo')}finally{busy('')}});
@@ -684,9 +695,9 @@ $('#sLogoX').addEventListener('click',()=>{set.logo='';saveSet();logoUI()});
 function palUI(){$('#palV').innerHTML=pal().map(p=>`<span class="row" style="gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:14px"><span class="sw" style="background:${esc(p.h)}"></span>${esc(p.n)}</span>`).join('');$('#cbN').textContent=learned.length}palUI();
 $('#nuevoB').addEventListener('click',()=>{const n=$('#nuevoC').value.trim();if(!n)return;extra.push([n,$('#nuevoH').value]);LS.set('extra',extra);$('#nuevoC').value='';palUI();toast('Color agregado: '+n)});
 $('#cbExp').addEventListener('click',()=>save('cerebro moldes gabys.json',new Blob([JSON.stringify({learned,extra,set,biblio,fixes},null,1)],{type:'application/json'})));
-$('#aProv').value=ai.prov;$('#aKey').value=ai.key;$('#aMod').value=ai.model;
+$('#aProv').value=ai.prov;$('#gKey').value=ai.gkey;$('#gMod').value=ai.gmodel;$('#gKey').addEventListener('change',e=>{ai.gkey=e.target.value.trim();saveAi();aiUI()});$('#gMod').addEventListener('change',e=>{ai.gmodel=e.target.value.trim()||'gemini-flash-latest';saveAi()});$('#aKey').value=ai.key;$('#aMod').value=ai.model;
 $('#aProv').addEventListener('change',e=>{ai.prov=e.target.value;saveAi();aiUI()});$('#aKey').addEventListener('change',e=>{ai.key=e.target.value.trim();saveAi();aiUI()});$('#aMod').addEventListener('change',e=>{ai.model=e.target.value.trim()||'gpt-5.6-terra';saveAi()});
-$('#aTest').addEventListener('click',async()=>{$('#aStat').textContent='Probando…';try{const r=await aiJSON('Responde SOLO este JSON: {"ok":true}',[]);$('#aStat').textContent=r&&r.ok?'Conectado ('+(provider()==='openai'?'ChatGPT':'Claude')+')':'Respondió raro, pero conecta'}catch(e){$('#aStat').textContent=aiErr(e)}});
+$('#aTest').addEventListener('click',async()=>{$('#aStat').textContent='Probando…';try{const r=await aiJSON('Responde SOLO este JSON: {"ok":true}',[]);$('#aStat').textContent=r&&r.ok?'Conectado: '+PROVN[provider()]:'Respondió raro, pero conecta'}catch(e){$('#aStat').textContent=aiErr(e)}});
 memUI();aiUI();
 if(biblio.length>=2){const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];$('#sK').value=med(biblio.map(m=>m.K||10));$('#sD').value=med(biblio.map(m=>m.D||5));$('#sKv').textContent=$('#sK').value;$('#sDv').textContent=$('#sD').value}
 $('#cbImp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(Array.isArray(j.learned))learned=j.learned.filter(s=>s&&typeof s.n==='string'&&Array.isArray(s.lab));if(Array.isArray(j.biblio)){biblio=j.biblio;LS.set('biblio',biblio)}if(Array.isArray(j.fixes)){fixes=j.fixes;LS.set('fixes',fixes)}memUI();if(Array.isArray(j.extra))extra=j.extra.filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&/^#[0-9a-f]{6}$/i.test(x[1]));if(j.set)for(const k in DEF)if(typeof j.set[k]==='string')set[k]=j.set[k];LS.set('cerebro',learned);LS.set('extra',extra);saveSet();palUI();logoUI();toast('Cerebro cargado')}catch(err){toast('Ese archivo no es un respaldo válido')}});
